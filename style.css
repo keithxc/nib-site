@@ -37,7 +37,8 @@
 
   /* Live Nib backdrop veil defaults (matches NibBackground.swift) */
   --backdrop-solid: var(--paper);
-  --veil-opacity: light-dark(0.81, 0.76);
+  --veil-color: light-dark(rgb(250 248 243 / 0.78), rgb(17 17 20 / 0.74));
+  --veil-photo-color: light-dark(rgb(250 248 243 / 0.80), rgb(17 17 20 / 0.82));
 
   /* Nib layout geometry */
   --radius-card: 20px;
@@ -59,11 +60,12 @@
 :root[data-nib-theme="sky"]   { --backdrop-solid: light-dark(rgb(230 237 247), rgb(47 48 50)); }
 :root[data-nib-theme="blush"] { --backdrop-solid: light-dark(rgb(247 232 235), rgb(50 48 48)); }
 :root[data-nib-theme="lilac"] { --backdrop-solid: light-dark(rgb(240 232 247), rgb(49 48 50)); }
-:root[data-nib-theme="photo"] { --veil-opacity: light-dark(0.80, 0.82); }
+:root[data-nib-theme="photo"] { --veil-color: var(--veil-photo-color); }
 
 @media (prefers-contrast: more) {
   :root {
-    --veil-opacity: 0.95;
+    --veil-color: light-dark(rgb(250 248 243 / 0.95), rgb(17 17 20 / 0.95));
+    --veil-photo-color: light-dark(rgb(250 248 243 / 0.95), rgb(17 17 20 / 0.95));
     --ink-secondary: var(--ink);
     --hairline: color-mix(in srgb, var(--ink) 28%, transparent);
     --glass-tint: rgb(255 138 31 / 0.32);
@@ -234,14 +236,14 @@ select {
 .nib-backdrop-veil {
   position: absolute;
   inset: 0;
-  background-color: var(--paper);
+  background-color: var(--veil-color);
   opacity: 0;
   transition: opacity 0.25s ease, background-color 0.25s ease;
 }
 
 :root[data-nib-theme="world-history"] .nib-backdrop-veil,
 :root[data-nib-theme="photo"] .nib-backdrop-veil {
-  opacity: var(--veil-opacity);
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -265,6 +267,45 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.back-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.back-home-link:hover {
+  color: var(--ink);
+  border-color: var(--hairline-strong);
+  background: var(--glass-tint);
+}
+
+.brand-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--hairline-strong);
+  flex-shrink: 0;
 }
 
 .brand-link {
@@ -306,16 +347,18 @@ select {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  min-width: 0;
 }
 
 .desktop-nav a {
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: var(--radius-pill);
   color: var(--ink-secondary);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
+  white-space: nowrap;
   transition: color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -855,9 +898,9 @@ select {
    ========================================================================== */
 .split-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-  gap: 28px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
 }
 
 .editorial-card {
@@ -926,6 +969,7 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   padding: 22px 20px 18px;
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline);
@@ -939,14 +983,15 @@ select {
    Zero baked white corners on any theme or Light/Dark mode. */
 .device-video-stage {
   position: relative;
-  width: min(100%, 284px);
+  width: min(100%, 272px);
+  margin-block: auto;
   aspect-ratio: 1318 / 2717;
   filter: drop-shadow(0 20px 36px rgb(0 0 0 / 0.28));
   cursor: pointer;
 }
 
 .device-video-stage--ipad {
-  width: min(100%, 396px);
+  width: min(100%, 392px);
   aspect-ratio: 2250 / 2938;
 }
 
@@ -1052,6 +1097,7 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   padding: 20px 18px 18px;
   border-radius: var(--radius-card);
   border: 1px solid var(--hairline);
@@ -1109,7 +1155,7 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.24fr) minmax(0, 0.88fr);
   gap: 20px;
-  align-items: center;
+  align-items: stretch;
 }
 
 .wh-specs-row {
@@ -1699,8 +1745,8 @@ select {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes nib-reveal {
       from {
-        opacity: 0.15;
-        transform: translateY(20px);
+        opacity: 0.86;
+        transform: translateY(14px);
       }
       to {
         opacity: 1;
@@ -1709,9 +1755,9 @@ select {
     }
 
     .reveal-on-scroll {
-      animation: nib-reveal auto linear backwards;
+      animation: nib-reveal auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 34%;
+      animation-range: entry 0% cover 18%;
     }
   }
 }
@@ -1719,13 +1765,22 @@ select {
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
+  .brand-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
   .desktop-nav {
     display: none;
   }
   .menu-open-btn {
     display: inline-flex;
   }
+}
+
+@media (max-width: 960px) {
   .nib-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1864,6 +1919,25 @@ select {
   .site-header-inner {
     padding: 10px 14px;
     gap: 8px;
+  }
+  .brand-cluster {
+    gap: 7px;
+  }
+  .back-home-link {
+    min-height: 30px;
+    padding: 4px 8px 4px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .brand-divider {
+    height: 14px;
+  }
+  .nib-mark {
+    width: 26px;
+    height: 21px;
+  }
+  .brand-name {
+    font-size: 16.5px;
   }
   .appearance-bar-wrap {
     margin-top: 12px;

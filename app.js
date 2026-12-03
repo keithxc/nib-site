@@ -46,6 +46,8 @@
     en: {
       pageTitle: "Nib — Offline Receipt & Expense Tracker for iPhone & iPad",
       brandTag: "$0.99 · Offline",
+      backHome: "Home",
+      backHomeFull: "← Back to keithxc.github.io",
       navAction: "Action Button",
       navWH: "World History",
       navThemes: "Themes",
@@ -54,7 +56,7 @@
       navSupport: "Support",
       navPrivacy: "Privacy",
       ctaDownloadShort: "App Store · $0.99",
-      barBackdrop: "Live Nib Backdrop",
+      barBackdrop: "Backdrop",
       swatchWH: "World History",
       swatchPhoto: "Monet Veil",
       swatchMist: "Mist",
@@ -184,6 +186,8 @@
     "zh-Hans": {
       pageTitle: "Nib — iPhone 与 iPad 离线截图记账 · 世界简史主题",
       brandTag: "$0.99 · 买断离线",
+      backHome: "主页",
+      backHomeFull: "← 返回 keithxc.github.io 主页",
       navAction: "操作按钮",
       navWH: "世界简史",
       navThemes: "多款主题",
@@ -322,6 +326,8 @@
     "zh-Hant": {
       pageTitle: "Nib — iPhone 與 iPad 離線截圖記帳 · 世界簡史主題",
       brandTag: "$0.99 · 買斷離線",
+      backHome: "主頁",
+      backHomeFull: "← 返回 keithxc.github.io 主頁",
       navAction: "動作按鈕",
       navWH: "世界簡史",
       navThemes: "多款主題",
@@ -460,6 +466,8 @@
     ja: {
       pageTitle: "Nib — iPhone & iPad オフラインレシート家計簿",
       brandTag: "$0.99 · 買い切り",
+      backHome: "ホーム",
+      backHomeFull: "← keithxc.github.io ホームへ戻る",
       navAction: "アクションボタン",
       navWH: "世界史テーマ",
       navThemes: "テーマ一覧",
@@ -598,6 +606,8 @@
     ko: {
       pageTitle: "Nib — iPhone & iPad 오프라인 영수증 가계부",
       brandTag: "$0.99 · 평생 소장",
+      backHome: "홈",
+      backHomeFull: "← keithxc.github.io 홈으로",
       navAction: "동작 버튼",
       navWH: "세계사 테마",
       navThemes: "테마 갤러리",
@@ -736,6 +746,8 @@
     de: {
       pageTitle: "Nib — Offline-Beleg- & Ausgaben-Tracker für iPhone & iPad",
       brandTag: "$0.99 · Offline",
+      backHome: "Start",
+      backHomeFull: "← Zurück zu keithxc.github.io",
       navAction: "Aktionstaste",
       navWH: "Weltgeschichte",
       navThemes: "Themes",
@@ -1537,7 +1549,7 @@
         if (hit) { browserLang = hit; break; }
       }
     }
-    const initialLang = paramLang || storedLang || forcedLang || browserLang || "en";
+    const initialLang = paramLang || forcedLang || storedLang || browserLang || "en";
     applyLanguage(initialLang, Boolean(paramLang));
 
     if (langSelect) {
