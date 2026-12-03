@@ -1,17 +1,814 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en" data-nib-theme="world-history">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>截图记账 · Nib</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var s = localStorage.getItem("color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>Nib — Offline Receipt &amp; Expense Tracker for iPhone &amp; iPad</title>
+  <meta name="description" content="Bind iPhone’s top-left Action Button to Nib. One press captures any payment screen, parses amounts locally with Apple Vision OCR, and saves plain yearly Markdown ledgers — with 32 gently moving World History artworks. $0.99 one-time, zero accounts.">
+  <link rel="canonical" href="https://keithxc.github.io/nib-site/">
+  <link rel="icon" type="image/svg+xml" href="assets/nib-mark.svg">
+  <link rel="apple-touch-icon" href="assets/nib-icon.webp">
+
+  <!-- Open Graph & X (Twitter) Card — strictly English -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nib">
+  <meta property="og:title" content="Nib — Pay. Press Once. Expense Logged.">
+  <meta property="og:description" content="Offline receipt & expense tracker for iPhone & iPad. Action Button 1-press capture, on-device Apple Vision OCR, 32 moving World History museum artworks, plain yearly Markdown. $0.99 one-time.">
+  <meta property="og:url" content="https://keithxc.github.io/nib-site/">
+  <meta property="og:image" content="https://keithxc.github.io/nib-site/assets/og-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nib — Offline Receipt & Expense Tracker for iPhone & iPad">
+  <meta name="twitter:description" content="Press iPhone’s Action Button to log any receipt on-device into plain Markdown. 32 moving museum paintings, 8 themes, $0.99 one-time.">
+  <meta name="twitter:image" content="https://keithxc.github.io/nib-site/assets/og-card.jpg">
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body><main>
-<nav><a href="index.html">首页</a> <a href="privacy.html">隐私政策</a> <a href="support.html">支持</a> <a href="privacy-en.html" lang="en">English</a></nav>
-<h1>Nib</h1>
-<p class="muted">iPhone 截图记账</p>
-<p>付完钱，截图或拍照，本机识别金额，选分类，入账。账本是你自己的 Markdown 文件，存放在你选择的位置。</p>
-<ul><li>文字识别全部在设备上完成</li><li>没有账号，没有广告，没有统计与跟踪</li><li>账本为每年一个 Markdown 表格，可随时导出</li></ul>
-<p><a href="privacy.html">隐私政策</a> · <a href="support.html">支持</a></p>
-<footer>Nib · <a href="https://github.com/keithxc">keithxc</a></footer>
-</main></body></html>
+<body data-page="landing">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Live Nib Backdrop: faithful replica of NibBackground.swift -->
+  <div class="nib-backdrop" aria-hidden="true">
+    <div class="nib-backdrop-fallback"></div>
+    <canvas id="wh-wall-canvas"></canvas>
+    <div class="nib-backdrop-photo"></div>
+    <div class="nib-backdrop-veil"></div>
+  </div>
+
+  <!-- Mobile Navigation Drawer (<dialog> + horizontal scroll-snap) -->
+  <dialog class="Drawer" id="nav-drawer" aria-label="Navigation menu">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="Mobile navigation">
+        <div class="drawer-header">
+          <span class="brand-link">
+            <svg class="nib-mark" viewBox="140 220 744 580" aria-hidden="true">
+              <path fill="currentColor" d="M147.2 750.93V580.27A160 160 0 0 1 467.2 580.27V750.93A40.53 40.53 0 0 1 386.13 750.93V580.27A78.93 78.93 0 0 0 228.27 580.27V750.93A40.53 40.53 0 0 1 147.2 750.93ZM556.8 631.47A160 160 0 1 1 876.8 631.47A160 160 0 1 1 556.8 631.47ZM637.87 631.47A78.93 78.93 0 1 0 795.73 631.47A78.93 78.93 0 1 0 637.87 631.47ZM556.80 648.53L556.78 641.83L556.71 635.27L556.59 628.83L556.42 622.51L556.20 616.33L555.93 610.27L555.60 604.34L555.23 598.54L554.80 592.86L554.31 587.31L553.77 581.89L553.17 576.58L552.51 571.40L551.80 566.35L551.03 561.41L550.21 556.59L549.32 551.90L548.38 547.32L547.37 542.86L546.31 538.51L545.19 534.28L544.02 530.15L542.78 526.14L541.49 522.23L540.13 518.42L538.72 514.71L537.24 511.10L535.71 507.58L534.11 504.15L532.45 500.80L530.73 497.53L528.94 494.34L527.08 491.22L525.14 488.17L523.14 485.18L521.05 482.24L518.89 479.36L516.64 476.53L514.30 473.74L511.87 471.00L507.13 464.62L503.72 457.45L501.78 449.74L501.38 441.81L502.53 433.94L505.20 426.46L509.27 419.64L514.60 413.74L520.98 409.00L528.15 405.59L535.86 403.65L543.79 403.25L551.66 404.40L559.14 407.07L565.96 411.14L571.86 416.47L575.72 420.83L579.45 425.27L583.05 429.81L586.52 434.43L589.86 439.14L593.07 443.93L596.15 448.80L599.10 453.74L601.92 458.77L604.61 463.87L607.18 469.03L609.62 474.27L611.93 479.58L614.13 484.96L616.20 490.40L618.16 495.90L620.00 501.47L621.74 507.10L623.36 512.80L624.89 518.56L626.31 524.38L627.63 530.26L628.85 536.21L629.99 542.23L631.03 548.31L631.99 554.46L632.87 560.67L633.66 566.96L634.38 573.32L635.02 579.75L635.59 586.26L636.09 592.85L636.53 599.51L636.90 606.26L637.20 613.09L637.45 620.00L637.63 627.00L637.76 634.09L637.84 641.26L637.87 648.53Z"/>
+              <circle cx="512" cy="285.87" r="56.32" fill="#FF8A1F"/>
+            </svg>
+            <span class="brand-name">Nib</span>
+          </span>
+          <button type="button" class="icon-btn" id="drawer-close" aria-label="Close menu" autofocus>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3.5 3.5l9 9m0-9l-9 9"/></svg>
+          </button>
+        </div>
+
+        <ul class="drawer-links">
+          <li><a href="#action-button" data-i18n="navAction">Action Button</a></li>
+          <li><a href="#world-history" data-i18n="navWH">World History</a></li>
+          <li><a href="#themes" data-i18n="navThemes">Themes</a></li>
+          <li><a href="#analytics" data-i18n="navAnalytics">OCR &amp; Stats</a></li>
+          <li><a href="#markdown" data-i18n="navMarkdown">Markdown</a></li>
+          <li><a href="support-en.html" data-link-support data-i18n="navSupport">Support</a></li>
+          <li><a href="privacy-en.html" data-link-privacy data-i18n="navPrivacy">Privacy</a></li>
+        </ul>
+
+        <div class="drawer-footer">
+          <a class="nib-pill-btn nib-pill-btn--accent" href="https://apps.apple.com/us/app/nib-offline-receipt-tracker/id6834228540" target="_blank" rel="noopener noreferrer" data-i18n="ctaAppStore">Download on the App Store · $0.99</a>
+          <a class="nib-pill-btn nib-pill-btn--glass" href="https://www.icloud.com/shortcuts/3f6029a0ead347a8aea3494cc0dae536" target="_blank" rel="noopener noreferrer" data-i18n="ctaShortcut">Get Action Button Shortcut</a>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Sticky Translucent Nib Header -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand-link" href="#main-content">
+        <svg class="nib-mark" viewBox="140 220 744 580" aria-hidden="true">
+          <path fill="currentColor" d="M147.2 750.93V580.27A160 160 0 0 1 467.2 580.27V750.93A40.53 40.53 0 0 1 386.13 750.93V580.27A78.93 78.93 0 0 0 228.27 580.27V750.93A40.53 40.53 0 0 1 147.2 750.93ZM556.8 631.47A160 160 0 1 1 876.8 631.47A160 160 0 1 1 556.8 631.47ZM637.87 631.47A78.93 78.93 0 1 0 795.73 631.47A78.93 78.93 0 1 0 637.87 631.47ZM556.80 648.53L556.78 641.83L556.71 635.27L556.59 628.83L556.42 622.51L556.20 616.33L555.93 610.27L555.60 604.34L555.23 598.54L554.80 592.86L554.31 587.31L553.77 581.89L553.17 576.58L552.51 571.40L551.80 566.35L551.03 561.41L550.21 556.59L549.32 551.90L548.38 547.32L547.37 542.86L546.31 538.51L545.19 534.28L544.02 530.15L542.78 526.14L541.49 522.23L540.13 518.42L538.72 514.71L537.24 511.10L535.71 507.58L534.11 504.15L532.45 500.80L530.73 497.53L528.94 494.34L527.08 491.22L525.14 488.17L523.14 485.18L521.05 482.24L518.89 479.36L516.64 476.53L514.30 473.74L511.87 471.00L507.13 464.62L503.72 457.45L501.78 449.74L501.38 441.81L502.53 433.94L505.20 426.46L509.27 419.64L514.60 413.74L520.98 409.00L528.15 405.59L535.86 403.65L543.79 403.25L551.66 404.40L559.14 407.07L565.96 411.14L571.86 416.47L575.72 420.83L579.45 425.27L583.05 429.81L586.52 434.43L589.86 439.14L593.07 443.93L596.15 448.80L599.10 453.74L601.92 458.77L604.61 463.87L607.18 469.03L609.62 474.27L611.93 479.58L614.13 484.96L616.20 490.40L618.16 495.90L620.00 501.47L621.74 507.10L623.36 512.80L624.89 518.56L626.31 524.38L627.63 530.26L628.85 536.21L629.99 542.23L631.03 548.31L631.99 554.46L632.87 560.67L633.66 566.96L634.38 573.32L635.02 579.75L635.59 586.26L636.09 592.85L636.53 599.51L636.90 606.26L637.20 613.09L637.45 620.00L637.63 627.00L637.76 634.09L637.84 641.26L637.87 648.53Z"/>
+          <circle cx="512" cy="285.87" r="56.32" fill="#FF8A1F"/>
+        </svg>
+        <span class="brand-name">Nib</span>
+        <span class="brand-tag" data-i18n="brandTag">$0.99 · Offline</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#action-button" data-i18n="navAction">Action Button</a>
+        <a href="#world-history" data-i18n="navWH">World History</a>
+        <a href="#themes" data-i18n="navThemes">Themes</a>
+        <a href="#analytics" data-i18n="navAnalytics">OCR &amp; Stats</a>
+        <a href="#markdown" data-i18n="navMarkdown">Markdown</a>
+        <a href="support-en.html" data-link-support data-i18n="navSupport">Support</a>
+      </nav>
+
+      <div class="header-controls">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="de">Deutsch</option>
+        </select>
+
+        <a class="nib-pill-btn nib-pill-btn--accent header-cta-desktop" href="https://apps.apple.com/us/app/nib-offline-receipt-tracker/id6834228540" target="_blank" rel="noopener noreferrer" data-i18n="ctaDownloadShort">App Store · $0.99</a>
+
+        <button type="button" class="icon-btn menu-open-btn" id="drawer-open" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nib Appearance Surface: Live Backdrop Swatches + Motion Pause/Play + Two-State Scheme Toggle -->
+  <div class="appearance-bar-wrap">
+    <div class="appearance-bar" id="nib-appearance-bar" role="region" aria-label="Nib live appearance preview">
+      <div class="appearance-group">
+        <span class="appearance-label" data-i18n="barBackdrop">Live Nib Backdrop</span>
+        <div class="swatch-row">
+          <button type="button" class="theme-swatch" data-theme-swatch="world-history" aria-pressed="true"><span class="swatch-dot swatch-dot--wh" aria-hidden="true"></span><span data-i18n="swatchWH">World History</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="photo" aria-pressed="false"><span class="swatch-dot swatch-dot--photo" aria-hidden="true"></span><span data-i18n="swatchPhoto">Monet Veil</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="mist" aria-pressed="false"><span class="swatch-dot swatch-dot--mist" aria-hidden="true"></span><span data-i18n="swatchMist">Mist</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="sand" aria-pressed="false"><span class="swatch-dot swatch-dot--sand" aria-hidden="true"></span><span data-i18n="swatchSand">Sand</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="sky" aria-pressed="false"><span class="swatch-dot swatch-dot--sky" aria-hidden="true"></span><span data-i18n="swatchSky">Sky</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="blush" aria-pressed="false"><span class="swatch-dot swatch-dot--blush" aria-hidden="true"></span><span data-i18n="swatchBlush">Blush</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="lilac" aria-pressed="false"><span class="swatch-dot swatch-dot--lilac" aria-hidden="true"></span><span data-i18n="swatchLilac">Lilac</span></button>
+          <button type="button" class="theme-swatch" data-theme-swatch="paper" aria-pressed="false"><span class="swatch-dot swatch-dot--paper" aria-hidden="true"></span><span data-i18n="swatchPaper">Paper</span></button>
+        </div>
+      </div>
+
+      <div class="appearance-group">
+        <!-- WCAG 2.2.2 Pause/Play control: label toggles, intentionally no aria-pressed -->
+        <button type="button" class="nib-pill-btn" data-motion-toggle>
+          <svg data-icon-pause width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+          <svg data-icon-play width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+          <span data-motion-label data-i18n="motionPause">Pause motion</span>
+        </button>
+
+        <!-- Two-state color-scheme override inside Appearance settings surface -->
+        <button type="button" class="nib-pill-btn scheme-toggle" data-scheme-toggle>
+          <span class="scheme-when-light">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11.8 10.6A5.2 5.2 0 0 1 5.4 4.2a5.2 5.2 0 1 0 6.4 6.4Z"/></svg>
+            <span data-i18n="schemeToDark">Dark mode</span>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="scheme-when-dark">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+            <span data-i18n="schemeToLight">Light mode</span>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content" class="page-main">
+    <!-- ===================================================================
+         SECTION 1: HERO
+         =================================================================== -->
+    <section class="nib-section nib-section--hero" aria-labelledby="hero-heading">
+      <div class="hero-header">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">iPhone &amp; iPad · $0.99 One-Time · 100% On-Device</span></p>
+        <h1 id="hero-heading" class="hero-title" data-i18n="heroTitle">Pay. Press Once. Expense Logged.</h1>
+        <p class="hero-lead" data-i18n="heroLead">Bind iPhone’s top-left Action Button to Nib. One silent press screenshots any payment screen, extracts amounts and merchants locally with Apple Vision OCR, and saves your ledger as clean yearly Markdown files — with 32 museum paintings gliding calmly behind every entry.</p>
+        <div class="hero-actions">
+          <a class="nib-pill-btn nib-pill-btn--accent nib-cta-lg" href="https://apps.apple.com/us/app/nib-offline-receipt-tracker/id6834228540" target="_blank" rel="noopener noreferrer" data-i18n="ctaAppStore">Download on the App Store · $0.99</a>
+          <a class="nib-pill-btn nib-pill-btn--glass nib-cta-lg" href="https://www.icloud.com/shortcuts/3f6029a0ead347a8aea3494cc0dae536" target="_blank" rel="noopener noreferrer" data-i18n="ctaShortcut">Get Action Button Shortcut</a>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <figure class="hero-figure">
+          <button type="button" class="hero-img-btn"
+            data-lightbox-src="assets/hero-ecosystem.webp"
+            data-lightbox-alt="Nib on iPad Pro 13-inch landscape, Cosmic Orange iPhone 17 Pro in World History Light mode, and Deep Blue iPhone 17 Pro in World History Dark mode"
+            data-lightbox-caption="Nib across iPad Pro 13&quot; and iPhone 17 Pro — World History Light &amp; Dark">
+            <img class="hero-img"
+              src="assets/hero-ecosystem.webp"
+              alt="Nib on iPad Pro 13-inch landscape alongside Cosmic Orange iPhone 17 Pro in World History Light mode and Deep Blue iPhone 17 Pro in World History Dark mode"
+              width="1800" height="1026"
+              fetchpriority="high">
+          </button>
+          <figcaption class="hero-caption" data-i18n="heroCaption">iPad Pro 13&quot; Landscape + iPhone 17 Pro in Cosmic Orange (World History Light) and Deep Blue (World History Dark) — click to zoom.</figcaption>
+        </figure>
+      </div>
+
+      <div class="nib-metrics" aria-label="Key product figures">
+        <div class="nib-metric">
+          <span class="nib-metric-num nib-metric-num--accent">$0.99</span>
+          <span class="nib-metric-label" data-i18n="m1Label">One-time purchase · zero subscriptions or paywalls</span>
+        </div>
+        <div class="nib-metric">
+          <span class="nib-metric-num">0</span>
+          <span class="nib-metric-label" data-i18n="m2Label">Accounts, cloud servers, ads, or third-party SDKs</span>
+        </div>
+        <div class="nib-metric">
+          <span class="nib-metric-num">32</span>
+          <span class="nib-metric-label" data-i18n="m3Label">Public-domain museum artworks drifting behind your ledger</span>
+        </div>
+        <div class="nib-metric">
+          <span class="nib-metric-num">10</span>
+          <span class="nib-metric-label" data-i18n="m4Label">Interface languages + unified 5-language local OCR pack</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: TOP-LEFT IPHONE ACTION BUTTON + ON-DEVICE VISION OCR
+         =================================================================== -->
+    <section id="action-button" class="nib-section" aria-labelledby="action-heading">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="actionEyebrow">Top-Left iPhone Action Button</span></p>
+        <h2 id="action-heading" data-i18n="actionTitle">One Physical Press After Paying. Zero App Switching.</h2>
+        <p data-i18n="actionDesc">No typing at the checkout counter. Assign Nib’s official Apple Shortcut to iPhone’s top-left Action Button: whenever a receipt or payment confirmation appears on screen, one press silently captures it into Pending and runs Apple Vision OCR entirely on your phone.</p>
+      </div>
+
+      <div class="split-grid">
+        <div class="editorial-card reveal-on-scroll">
+          <img class="editorial-photo"
+            src="assets/action-button-editorial.webp"
+            alt="Close-up editorial photograph of a Cosmic Orange iPhone top-left physical Action Button over a sunlit cafe desk"
+            width="1376" height="768"
+            loading="lazy">
+          <div class="editorial-card-body">
+            <ol class="ledger-steps">
+              <li>
+                <span class="step-num">01</span>
+                <div class="step-body">
+                  <strong data-i18n="step1Title">Install Nib’s 1-Tap iCloud Shortcut</strong>
+                  <span data-i18n="step1Desc">Add the official shortcut directly to Apple Shortcuts — zero configuration or third-party scripts.</span>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">02</span>
+                <div class="step-body">
+                  <strong data-i18n="step2Title">Bind to iPhone’s Top-Left Action Button</strong>
+                  <span data-i18n="step2Desc">Open Settings → Action Button → Shortcut → select Nib. Works from any app or payment screen.</span>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">03</span>
+                <div class="step-body">
+                  <strong data-i18n="step3Title">Confirm in One Tap, Stored in Markdown</strong>
+                  <span data-i18n="step3Desc">Review parsed amount, merchant, currency, and category chips in Pending — one tap books the entry and auto-prunes the original receipt photo after 7 days.</span>
+                </div>
+              </li>
+            </ol>
+            <div style="margin-top: 16px;">
+              <a class="nib-pill-btn nib-pill-btn--glass" href="https://www.icloud.com/shortcuts/3f6029a0ead347a8aea3494cc0dae536" target="_blank" rel="noopener noreferrer" data-i18n="ctaShortcut">Get Action Button Shortcut</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-video-card reveal-on-scroll">
+          <video class="bezel-video"
+            data-demo-loop
+            controls
+            loading="lazy"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            width="560" height="1154"
+            poster="assets/ocr-flow-iphone-poster.jpg"
+            aria-label="Live demo on Cosmic Orange iPhone 17 Pro showing Nib Pending Inbox and on-device Apple Vision OCR receipt review">
+            <source src="assets/ocr-flow-iphone.mp4" type="video/mp4">
+          </video>
+          <div class="device-caption">
+            <strong data-i18n="ocrVideoTitle">Live On-Device Vision OCR Flow</strong>
+            <span data-i18n="ocrVideoSub">Captured on iPhone 17 Pro — Pending inbox to one-tap booking.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ocr-proof-strip">
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger"
+            data-lightbox-src="assets/phone-pending-inbox.webp"
+            data-lightbox-alt="Nib Pending inbox framed in iPhone 17 Pro showing captured receipts ready to confirm">
+            <img class="framed-phone-img" src="assets/phone-pending-inbox.webp" alt="Nib Pending inbox on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="proof1Title">Pending Queue</strong>
+            <span data-i18n="proof1Sub">Silent Action Button captures wait neatly until you’re ready.</span>
+          </div>
+        </article>
+
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger"
+            data-lightbox-src="assets/phone-ocr-review.webp"
+            data-lightbox-alt="Nib Apple Vision OCR review sheet parsing Blue Bottle Coffee -$6.75 locally on iPhone 17 Pro">
+            <img class="framed-phone-img" src="assets/phone-ocr-review.webp" alt="Nib on-device OCR review for Blue Bottle Coffee -$6.75" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="proof2Title">Instant English Vision OCR</strong>
+            <span data-i18n="proof2Sub">Amounts, dates, and merchants appear as tappable chips.</span>
+          </div>
+        </article>
+
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger"
+            data-lightbox-src="assets/phone-ocr-review-zh.webp"
+            data-lightbox-alt="Nib multilingual local OCR parsing Japanese Ichiran Ramen receipt -¥1,480 JPY">
+            <img class="framed-phone-img" src="assets/phone-ocr-review-zh.webp" alt="Nib multilingual receipt OCR parsing Japanese yen receipt" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="proof3Title">Mixed-Language Travel Receipts</strong>
+            <span data-i18n="proof3Sub">One local pack parses JPY/EN/ZH/JA/KO receipts side by side.</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: WORLD HISTORY CENTERPIECE (LIVE TRIO + 32 PAINTINGS)
+         =================================================================== -->
+    <section id="world-history" class="nib-section" aria-labelledby="wh-heading">
+      <div class="wh-topbar">
+        <div class="section-header">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="whEyebrow">Signature Theme · Curated From 《史人》 (HH)</span></p>
+          <h2 id="wh-heading" data-i18n="whTitle">World History, Gently in Motion.</h2>
+          <p data-i18n="whDesc">Thirty-two center-cropped public-domain masterpieces — from ancient Egypt and the Qingming Scroll to the Tale of Genji, Bayeux Tapestry, and Raphael’s School of Athens — glide in opposing rows at a meditative 2 points per second behind a crisp archival veil, in both Light and Dark mode.</p>
+        </div>
+
+        <div class="wh-controls">
+          <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-motion-toggle>
+            <svg data-icon-pause width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+            <svg data-icon-play width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+            <span data-motion-label data-i18n="motionPause">Pause motion</span>
+          </button>
+          <button type="button" class="nib-pill-btn" data-preview-theme="world-history" data-i18n="previewOnPage">Preview on this page</button>
+        </div>
+      </div>
+
+      <div class="wh-video-trio">
+        <article class="device-video-card reveal-on-scroll">
+          <video class="bezel-video"
+            data-demo-loop
+            controls
+            loading="lazy"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            width="560" height="1154"
+            poster="assets/worldhistory-iphone-light-poster.jpg"
+            aria-label="Live loop of Nib World History Light theme on Cosmic Orange iPhone 17 Pro">
+            <source src="assets/worldhistory-iphone-light.mp4" type="video/mp4">
+          </video>
+          <div class="device-caption">
+            <strong data-i18n="whVid1Title">Gallery Parchment (Light)</strong>
+            <span data-i18n="whVid1Sub">Warm #FAF8F3 paper veil keeps tabular figures effortless to scan.</span>
+          </div>
+        </article>
+
+        <article class="device-video-card reveal-on-scroll">
+          <video class="bezel-video bezel-video--ipad"
+            data-demo-loop
+            controls
+            loading="lazy"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            width="760" height="992"
+            poster="assets/worldhistory-ipad-light-poster.jpg"
+            aria-label="Live loop of Nib World History moving gallery wall on iPad Pro 13-inch">
+            <source src="assets/worldhistory-ipad-light.mp4" type="video/mp4">
+          </video>
+          <div class="device-caption">
+            <strong data-i18n="whVid2Title">Expansive iPad Pro 13&quot; Wall</strong>
+            <span data-i18n="whVid2Sub">Fixed 3 source pixels per point — more canvas reveals more history.</span>
+          </div>
+        </article>
+
+        <article class="device-video-card reveal-on-scroll">
+          <video class="bezel-video"
+            data-demo-loop
+            controls
+            loading="lazy"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            width="560" height="1154"
+            poster="assets/worldhistory-iphone-dark-poster.jpg"
+            aria-label="Live loop of Nib World History Dark theme on Deep Blue iPhone 17 Pro">
+            <source src="assets/worldhistory-iphone-dark.mp4" type="video/mp4">
+          </video>
+          <div class="device-caption">
+            <strong data-i18n="whVid3Title">Obsidian Museum (Dark)</strong>
+            <span data-i18n="whVid3Sub">Deep #111114 obsidian veil for calm late-night bookkeeping.</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="wh-specs-row">
+        <div class="nib-card reveal-on-scroll">
+          <h3 data-i18n="whSpec1Title">2 pt/s Opposing Rows</h3>
+          <p data-i18n="whSpec1Desc">A single 12 Hz low-frequency layer clock moves only transforms — zero layout thrash, zero battery drain.</p>
+        </div>
+        <div class="nib-card reveal-on-scroll">
+          <h3 data-i18n="whSpec2Title">Battery &amp; Motion Aware</h3>
+          <p data-i18n="whSpec2Desc">Automatically pauses in Low Power Mode, when backgrounded, or whenever iOS Reduce Motion is enabled.</p>
+        </div>
+        <div class="nib-card reveal-on-scroll">
+          <h3 data-i18n="whSpec3Title">Adaptive Contrast Veil</h3>
+          <p data-i18n="whSpec3Desc">Automatically lifts veil opacity to 96% when iOS Increase Contrast is turned on so every digit stays razor sharp.</p>
+        </div>
+      </div>
+
+      <!-- Interactive 32-Painting Museum Catalog -->
+      <div class="museum-catalog reveal-on-scroll">
+        <div class="catalog-head">
+          <h3 data-i18n="catalogTitle">All 32 Public-Domain Museum Artworks</h3>
+          <span style="font-size: 13.5px; color: var(--ink-secondary);">
+            <span data-i18n="catalogCreditPrefix">Reused directly from </span>
+            <a href="https://keithxc.github.io/hh-site/" target="_blank" rel="noopener noreferrer">《史人》 (HH)</a>
+            <span data-i18n="catalogCreditSuffix"> (PD-Art / Wikimedia Commons).</span>
+          </span>
+        </div>
+
+        <div class="catalog-filters" role="group" aria-label="Filter artworks by region">
+          <button type="button" class="filter-chip" data-art-filter="all" aria-pressed="true" data-i18n="filterAll">All 32</button>
+          <button type="button" class="filter-chip" data-art-filter="east-asia" aria-pressed="false" data-i18n="filterEastAsia">East Asia (5)</button>
+          <button type="button" class="filter-chip" data-art-filter="europe" aria-pressed="false" data-i18n="filterEurope">Europe (6)</button>
+          <button type="button" class="filter-chip" data-art-filter="africa" aria-pressed="false" data-i18n="filterAfrica">Africa (4)</button>
+          <button type="button" class="filter-chip" data-art-filter="west-south-asia" aria-pressed="false" data-i18n="filterWSAsia">West &amp; South Asia (8)</button>
+          <button type="button" class="filter-chip" data-art-filter="americas" aria-pressed="false" data-i18n="filterAmericas">Americas (4)</button>
+          <button type="button" class="filter-chip" data-art-filter="se-oceania" aria-pressed="false" data-i18n="filterSEOceania">SE Asia &amp; Oceania (5)</button>
+        </div>
+
+        <div id="art-catalog-grid" class="art-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: MULTI-THEME TABBED SHOWCASE (focusgroup + hidden=until-found)
+         =================================================================== -->
+    <section id="themes" class="nib-section" aria-labelledby="themes-heading">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="themesEyebrow">Eight Distinct Looks · Light &amp; Dark Adaptive</span></p>
+        <h2 id="themes-heading" data-i18n="themesTitle">Try Nib’s Real Themes Right on This Page.</h2>
+        <p data-i18n="themesDesc">Switch between the moving World History gallery, your own photos behind a soft adjustable veil, five calm solid tints, or custom colors. Click “Preview on this page” inside any theme to transform this site’s live background just like Nib on iOS.</p>
+      </div>
+
+      <div class="theme-tabs">
+        <div class="theme-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Nib background themes">
+          <button type="button" role="tab" class="theme-tab" id="tab-wh" aria-selected="true" focusgroupstart><span class="swatch-dot swatch-dot--wh" aria-hidden="true"></span><span data-i18n="tabWH">World History</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-monet" aria-selected="false"><span class="swatch-dot swatch-dot--photo" aria-hidden="true"></span><span data-i18n="tabMonet">Custom Photo Veil</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-mist" aria-selected="false"><span class="swatch-dot swatch-dot--mist" aria-hidden="true"></span><span data-i18n="tabMist">Mist</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-sand" aria-selected="false"><span class="swatch-dot swatch-dot--sand" aria-hidden="true"></span><span data-i18n="tabSand">Sand</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-sky" aria-selected="false"><span class="swatch-dot swatch-dot--sky" aria-hidden="true"></span><span data-i18n="tabSky">Sky</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-blush" aria-selected="false"><span class="swatch-dot swatch-dot--blush" aria-hidden="true"></span><span data-i18n="tabBlush">Blush</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-lilac" aria-selected="false"><span class="swatch-dot swatch-dot--lilac" aria-hidden="true"></span><span data-i18n="tabLilac">Lilac</span></button>
+          <button type="button" role="tab" class="theme-tab" id="tab-settings" aria-selected="false"><span data-i18n="tabSettings">Settings &amp; Motion</span></button>
+        </div>
+
+        <div class="theme-panels">
+          <!-- Panel 1: World History -->
+          <div role="tabpanel" aria-labelledby="tab-wh" tabindex="0">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tWHTitle">World History · Light &amp; Dark</h3>
+                <p data-i18n="tWHDesc">Nib’s default signature atmosphere: 32 curated museum paintings gliding behind a warm paper or obsidian veil, with Light and Dark modes automatically matched to your system.</p>
+                <ul class="theme-specs">
+                  <li><span>Light veil</span><span>#FAF8F3 · 70%</span></li>
+                  <li><span>Dark veil</span><span>#111114 · 70%</span></li>
+                  <li><span>Motion speed</span><span>2 pt/s · 12 Hz</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="world-history" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-worldhistory-light.webp" data-lightbox-alt="Nib World History Light theme on Cosmic Orange iPhone 17 Pro">
+                  <img class="framed-phone-img" src="assets/phone-worldhistory-light.webp" alt="World History Light theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-worldhistory-dark.webp" data-lightbox-alt="Nib World History Dark theme on Deep Blue iPhone 17 Pro">
+                  <img class="framed-phone-img" src="assets/phone-worldhistory-dark.webp" alt="World History Dark theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Monet Custom Photo Veil -->
+          <div role="tabpanel" aria-labelledby="tab-monet" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tMonetTitle">Custom Photo Veil (Monet Water Lilies)</h3>
+                <p data-i18n="tMonetDesc">Import any favorite artwork or personal photo. Nib strips EXIF/location metadata locally, resizes safely, and applies an adjustable 65%–96% veil so numbers stay crystal clear.</p>
+                <ul class="theme-specs">
+                  <li><span>Veil range</span><span>65% – 96%</span></li>
+                  <li><span>EXIF &amp; GPS</span><span>Stripped locally</span></li>
+                  <li><span>Sample art</span><span>Monet (1906, PD-Art)</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="photo" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-monet.webp" data-lightbox-alt="Nib Monet Water Lilies photo veil Light theme on iPhone 17 Pro">
+                  <img class="framed-phone-img" src="assets/phone-theme-monet.webp" alt="Custom Monet photo veil Light theme on iPhone" width="602" height="1240" loading="lazy">
+                </button>
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-monet-dark.webp" data-lightbox-alt="Nib Monet Water Lilies photo veil Dark theme on iPhone 17 Pro">
+                  <img class="framed-phone-img" src="assets/phone-theme-monet-dark.webp" alt="Custom Monet photo veil Dark theme on iPhone" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Mist -->
+          <div role="tabpanel" aria-labelledby="tab-mist" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tMistTitle">Mist Green · Calm Sage Tint</h3>
+                <p data-i18n="tMistDesc">Soft botanical green tint (#E6F0E8 in Light, deep calibrated sage in Dark) that preserves Nib’s hairline legibility across iPhone and iPad.</p>
+                <ul class="theme-specs">
+                  <li><span>Light RGB</span><span>230, 240, 232</span></li>
+                  <li><span>Dark adaptive</span><span>Auto-calibrated</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="mist" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-mist.webp" data-lightbox-alt="Nib Mist Green theme on iPhone 17 Pro">
+                  <img class="framed-phone-img" src="assets/phone-theme-mist.webp" alt="Mist Green theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/ipad-theme-mist.webp" data-lightbox-alt="Nib Mist Green theme on iPad Pro 13-inch">
+                  <img class="framed-ipad-img" src="assets/ipad-theme-mist.webp" alt="Mist Green theme on iPad Pro 13-inch" width="1360" height="1776" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Sand -->
+          <div role="tabpanel" aria-labelledby="tab-sand" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tSandTitle">Warm Sand · Paper Notebook</h3>
+                <p data-i18n="tSandDesc">Sunlit cream parchment (#F5EDDE) designed for effortless daytime scanning.</p>
+                <ul class="theme-specs">
+                  <li><span>Light RGB</span><span>245, 237, 222</span></li>
+                  <li><span>Ink contrast</span><span>WCAG AAA</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="sand" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-sand.webp" data-lightbox-alt="Nib Warm Sand theme on Cosmic Orange iPhone 17 Pro">
+                  <img class="framed-phone-img framed-phone-img--single" src="assets/phone-theme-sand.webp" alt="Warm Sand theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 5: Sky -->
+          <div role="tabpanel" aria-labelledby="tab-sky" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tSkyTitle">Pale Sky · Airy Daylight</h3>
+                <p data-i18n="tSkyDesc">Crisp morning blue (#E6EDF7) paired with Nib’s high-contrast tabular numerals.</p>
+                <ul class="theme-specs">
+                  <li><span>Light RGB</span><span>230, 237, 247</span></li>
+                  <li><span>Ink contrast</span><span>WCAG AAA</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="sky" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-sky.webp" data-lightbox-alt="Nib Pale Sky theme on Silver iPhone 17 Pro">
+                  <img class="framed-phone-img framed-phone-img--single" src="assets/phone-theme-sky.webp" alt="Pale Sky theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 6: Blush -->
+          <div role="tabpanel" aria-labelledby="tab-blush" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tBlushTitle">Blush · Soft Rose</h3>
+                <p data-i18n="tBlushDesc">Gentle warm rose (#F7E8EB) calibrated to stay quiet behind your expenses.</p>
+                <ul class="theme-specs">
+                  <li><span>Light RGB</span><span>247, 232, 235</span></li>
+                  <li><span>Ink contrast</span><span>WCAG AAA</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="blush" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-blush.webp" data-lightbox-alt="Nib Blush theme on Silver iPhone 17 Pro">
+                  <img class="framed-phone-img framed-phone-img--single" src="assets/phone-theme-blush.webp" alt="Blush theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 7: Lilac -->
+          <div role="tabpanel" aria-labelledby="tab-lilac" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tLilacTitle">Lilac · Quiet Lavender</h3>
+                <p data-i18n="tLilacDesc">Muted lavender tint (#F0E8F7) that shifts gracefully into deep plum obsidian in Dark mode.</p>
+                <ul class="theme-specs">
+                  <li><span>Light RGB</span><span>240, 232, 247</span></li>
+                  <li><span>Ink contrast</span><span>WCAG AAA</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="lilac" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-theme-lilac.webp" data-lightbox-alt="Nib Lilac theme on Deep Blue iPhone 17 Pro">
+                  <img class="framed-phone-img framed-phone-img--single" src="assets/phone-theme-lilac.webp" alt="Lilac theme on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 8: Background Settings -->
+          <div role="tabpanel" aria-labelledby="tab-settings" hidden="until-found">
+            <div class="theme-panel-card">
+              <div class="theme-panel-copy">
+                <h3 data-i18n="tSetTitle">Fine-Grained Background Studio</h3>
+                <p data-i18n="tSetDesc">Toggle Gentle Motion on or off, pick from 5 built-in presets or any custom RGB color, adjust photo veil density, or reset to World History with one tap.</p>
+                <ul class="theme-specs">
+                  <li><span>Custom color</span><span>Full iOS picker</span></li>
+                  <li><span>Reset default</span><span>One tap</span></li>
+                </ul>
+                <button type="button" class="nib-pill-btn nib-pill-btn--glass" data-preview-theme="paper" data-i18n="previewOnPage">Preview on this page</button>
+              </div>
+              <div class="theme-panel-devices">
+                <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-bg-settings.webp" data-lightbox-alt="Nib Background Appearance Settings on iPhone 17 Pro showing World History Gentle Motion toggle and color swatches">
+                  <img class="framed-phone-img framed-phone-img--single" src="assets/phone-bg-settings.webp" alt="Nib Background Settings screen on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: ANALYTICS, HEATMAP & IPAD SPLIT VIEW
+         =================================================================== -->
+    <section id="analytics" class="nib-section" aria-labelledby="analytics-heading">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="analyticsEyebrow">iPhone &amp; iPad Analytics · Multi-Currency</span></p>
+        <h2 id="analytics-heading" data-i18n="analyticsTitle">Clear Trends, Heatmaps &amp; Frozen Historical Rates.</h2>
+        <p data-i18n="analyticsDesc">Explore six-month spending bars, category shares, and a daily spending heatmap across iPhone and iPad Pro 13&quot; landscape split view — with foreign receipts converted using that transaction date’s historical rate.</p>
+      </div>
+
+      <div class="ipad-showcase-grid">
+        <article class="ipad-showcase-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger"
+            data-lightbox-src="assets/ipad-worldhistory-landscape-stats.webp"
+            data-lightbox-alt="Nib landscape two-column statistics on iPad Pro 13-inch with six-month bars, category breakdown, and daily amount calendar">
+            <img class="framed-ipad-img" src="assets/ipad-worldhistory-landscape-stats.webp" alt="Nib landscape statistics on iPad Pro 13-inch" width="1360" height="1042" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="ipadLandTitle">iPad Pro 13&quot; Landscape Split Analytics</strong>
+            <span data-i18n="ipadLandSub">Six-month chart, category breakdown, and daily amount calendar side by side.</span>
+          </div>
+        </article>
+
+        <article class="ipad-showcase-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger"
+            data-lightbox-src="assets/ipad-worldhistory-dark-stats.webp"
+            data-lightbox-alt="Nib dark mode statistics on Space Black iPad Pro 13-inch">
+            <img class="framed-ipad-img" src="assets/ipad-worldhistory-dark-stats.webp" alt="Nib dark mode statistics on iPad Pro 13-inch" width="1360" height="1776" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="ipadDarkTitle">Dark Mode Analytics on iPad</strong>
+            <span data-i18n="ipadDarkSub">Zero eye strain with obsidian World History glass surfaces.</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="analytics-phone-grid">
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-stats-light.webp" data-lightbox-alt="Nib Light statistics view on iPhone 17 Pro">
+            <img class="framed-phone-img" src="assets/phone-stats-light.webp" alt="Nib Light statistics view on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="an1Title">Monthly &amp; 6-Month Trends</strong>
+            <span data-i18n="an1Sub">Compare Expense, Income, and Balance by week, month, or year.</span>
+          </div>
+        </article>
+
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-stats-dark.webp" data-lightbox-alt="Nib Dark statistics view on iPhone 17 Pro">
+            <img class="framed-phone-img" src="assets/phone-stats-dark.webp" alt="Nib Dark statistics view on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="an2Title">Obsidian Dark Statistics</strong>
+            <span data-i18n="an2Sub">Every chart and income blue accent adapts automatically.</span>
+          </div>
+        </article>
+
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-heatmap-light.webp" data-lightbox-alt="Nib daily spending heatmap on iPhone 17 Pro">
+            <img class="framed-phone-img" src="assets/phone-heatmap-light.webp" alt="Nib daily spending heatmap on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="an3Title">Daily Spending Heatmap</strong>
+            <span data-i18n="an3Sub">Spot high-spend days at a glance and tap any date to inspect.</span>
+          </div>
+        </article>
+
+        <article class="framed-shot-card reveal-on-scroll">
+          <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-manual-entry.webp" data-lightbox-alt="Nib fast manual entry keypad and category chips on iPhone 17 Pro">
+            <img class="framed-phone-img" src="assets/phone-manual-entry.webp" alt="Nib fast manual entry keypad on iPhone 17 Pro" width="602" height="1240" loading="lazy">
+          </button>
+          <div class="device-caption">
+            <strong data-i18n="an4Title">Fast Manual Keypad</strong>
+            <span data-i18n="an4Sub">Instant glass keypad &amp; category chips whenever there’s no receipt.</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: PLAIN MARKDOWN OWNERSHIP & PRIVACY
+         =================================================================== -->
+    <section id="markdown" class="nib-section" aria-labelledby="md-heading">
+      <div class="section-header">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="mdEyebrow">Plain Text Ownership · Zero Lock-In</span></p>
+        <h2 id="md-heading" data-i18n="mdTitle">Your Ledger Is One Clean Markdown File Per Year.</h2>
+        <p data-i18n="mdDesc">Store your books in iCloud Drive, On My iPhone, or straight inside your Obsidian vault. Every edit uses crash-safe write-ahead logging and rotating backups — readable in any text editor fifty years from now.</p>
+      </div>
+
+      <div class="markdown-grid">
+        <div class="editorial-card reveal-on-scroll">
+          <img class="editorial-photo"
+            src="assets/desk-flatlay-editorial.webp"
+            alt="Minimalist editorial flat-lay of an archival notebook, matte pen with orange clip, espresso cup, and crisp paper receipt on warm oak"
+            width="1376" height="768"
+            loading="lazy">
+          <div class="editorial-card-body">
+            <ul class="privacy-list">
+              <li><strong data-i18n="priv1Strong">100% On-Device Vision OCR:</strong> <span data-i18n="priv1Text">Screenshots and photos never leave your device; original images auto-delete 7 days after booking (configurable).</span></li>
+              <li><strong data-i18n="priv2Strong">Frozen Historical Exchange Rates:</strong> <span data-i18n="priv2Text">Optional USD-base ECB table from Frankfurter — Nib sends zero amounts, entries, or chosen currencies, and never revalues past entries.</span></li>
+              <li><strong data-i18n="priv3Strong">Zero Accounts, Zero Trackers:</strong> <span data-i18n="priv3Text">No sign-in, no subscription server, no analytics SDK, and even this website loads zero third-party fonts or trackers.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="md-code-card reveal-on-scroll">
+          <div class="md-code-header">
+            <span>iCloud Drive / Nib / ledger_2026.md</span>
+            <button type="button" id="copy-md-btn" class="md-copy-btn" data-i18n="copyMdBtn">Copy sample Markdown</button>
+          </div>
+          <pre class="md-code-pre"><code id="sample-md-code"><span class="md-heading"># Nib Ledger · 2026</span>
+<span class="md-comment">&lt;!-- Base currency: USD · One plain file per year --&gt;</span>
+
+| Date       | Category | Amount    | Original   | Note                 |
+|------------|----------|-----------|------------|----------------------|
+| 2026-12-03 | Grocery  | <span class="md-amount">-42.80</span>    |            | Whole Foods Market   |
+| 2026-12-03 | Food     | <span class="md-amount">-9.85</span>     | -1480 JPY  | Ichiran Ramen        |
+| 2026-12-03 | Food     | <span class="md-amount">-6.75</span>     |            | Blue Bottle Coffee   |
+| 2026-12-02 | Food     | <span class="md-amount">-15.72</span>    | -14.50 EUR | Cafe de Flore Paris  |
+| 2026-12-02 | Transit  | <span class="md-amount">-2.90</span>     |            | Metro Express Pass   |
+| 2026-12-01 | Salary   | <span class="md-income">+5400.00</span>  |            | Direct Deposit       |
+| 2026-12-01 | Housing  | <span class="md-amount">-1850.00</span>  |            | December Rent        |</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: DOWNLOAD CTA
+         =================================================================== -->
+    <section class="nib-section" aria-labelledby="cta-heading">
+      <div class="cta-banner reveal-on-scroll">
+        <span class="cta-price">$0.99</span>
+        <h2 id="cta-heading" data-i18n="ctaTitle">Own Your Expense Tracker Forever.</h2>
+        <p data-i18n="ctaDesc">One-time purchase for iPhone and iPad. No subscriptions, no accounts, no cloud lock-in.</p>
+        <div class="hero-actions">
+          <a class="nib-pill-btn nib-pill-btn--accent nib-cta-lg" href="https://apps.apple.com/us/app/nib-offline-receipt-tracker/id6834228540" target="_blank" rel="noopener noreferrer" data-i18n="ctaAppStore">Download on the App Store · $0.99</a>
+          <a class="nib-pill-btn nib-pill-btn--glass nib-cta-lg" href="https://www.icloud.com/shortcuts/3f6029a0ead347a8aea3494cc0dae536" target="_blank" rel="noopener noreferrer" data-i18n="ctaShortcut">Get Action Button Shortcut</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Nib · <a href="https://github.com/keithxc" target="_blank" rel="noopener noreferrer">keithxc</a></span>
+    <div class="footer-links">
+      <a href="privacy-en.html" data-link-privacy data-i18n="navPrivacy">Privacy</a>
+      <a href="support-en.html" data-link-support data-i18n="navSupport">Support</a>
+      <a href="https://github.com/keithxc/nib-site/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
+      <a href="https://keithxc.github.io/hh-site/" target="_blank" rel="noopener noreferrer" data-i18n="footerArtCredit">World History Artworks via 《史人》 (HH)</a>
+    </div>
+  </footer>
+
+  <!-- Native Lightbox Modal (<dialog closedby="any"> + Safari fallback in app.js) -->
+  <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3.5 3.5l9 9m0-9l-9 9"/></svg>
+        </button>
+      </form>
+    </div>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,48 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nib-theme="paper">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy policy · Nib</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var s = localStorage.getItem("color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>Privacy policy · Nib</title>
+  <link rel="icon" type="image/svg+xml" href="assets/nib-mark.svg">
+  <link rel="apple-touch-icon" href="assets/nib-icon.webp">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body><main>
-<nav><a href="index-en.html">Home</a> <a href="privacy-en.html">Privacy policy</a> <a href="support-en.html">Support</a> <a href="privacy.html" lang="zh-Hans">简体中文</a></nav>
-<h1>Privacy policy</h1>
-<p class="muted">Effective <time datetime="2026-11-17">2026-11-17</time> · Nib for iOS</p>
-<h2>Summary</h2>
-<p>Nib has no account, advertising, analytics, tracking, or third-party SDK. Entries, images, text recognition, categorization, and note suggestions are processed on your device and are not uploaded to the developer. Optional official-rule and historical exchange-rate downloads request only the public data described below; the services may process the corresponding request metadata.</p>
-<h2>What the app processes on your device</h2>
-<ul>
-<li><strong>Entries</strong>: amounts, categories, notes and dates are saved as Markdown ledger files on your device.</li>
-<li><strong>Images</strong>: screenshots and receipt photos that you capture, pick from Photos, paste or send through the system share sheet are read on the device with Apple’s built-in text recognition. Originals stay on the device and are deleted automatically 7 days after the entry is saved by default; you can change this in Settings. Images of unconfirmed items are kept.</li>
-<li><strong>Settings</strong>: preferences such as appearance, base currency and image retention are stored on the device.</li>
-</ul>
-<h2>Optional official-rule downloads</h2>
-<p>Nib enables official-rule downloads by default; you can turn them off in Settings. When enabled, the next check is due 72 hours after a successful check; a failed check can retry after one hour while the app is in use. Entering the foreground or opening Settings can trigger a due check. It downloads a version manifest and the corresponding static JSON rules from fixed GitHub Pages URLs. All languages share one pack; interface language, device region, and currency do not select the download.</p>
-<p>Nib does not attach receipts, images, recognized text, ledger content, usage records, or user/device identifiers added by Nib to these requests. GitHub Pages still receives ordinary network request metadata, such as IP address, request time, requested path, and standard request headers, subject to the GitHub Privacy Statement linked below. Downloaded rules are used only on your device for category and note suggestions; they do not rewrite original receipt note text or existing entries. If downloads are disabled, the device is offline, or update validation fails, the app continues using validated local rules or its bundled fallback.</p>
-<h2>Optional historical exchange-rate downloads</h2>
-<p>Nib enables historical exchange-rate downloads by default. You can turn them off separately under Settings → Exchange rates, independently of official recognition-rule downloads. Only when a foreign-currency booking needs a rate unavailable in the local cache does Nib download a complete historical rate table with a fixed USD base and a bounded date window from Frankfurter’s fixed public endpoint. Viewing recorded entries or booking in the ledger’s base currency does not trigger rate downloads.</p>
-<p>The service receives the requested date window and ordinary request metadata, such as IP address, request time, requested path, and standard request headers. Nib sends no entries, amounts, receipts, recognized text, currencies selected by you, or user/device identifiers added by Nib. Conversion and caching of the complete table happen on your device. With downloads disabled or offline, you can still use available cached rates or enter a rate manually for one transaction.</p>
-<p>A transaction is converted using historical rates for its transaction date into the ledger’s base currency at booking, while retaining the signed original amount and currency. The booked amount is stored with the entry; newly downloaded rates do not revalue recorded entries. After a base-currency change, past booked currencies are retained and reported separately.</p>
-<h2>Permissions</h2>
-<ul>
-<li><strong>Camera</strong>: used only when you choose to photograph a receipt; the photo is recognized on the device.</li>
-<li><strong>Photos</strong>: the system photo picker gives the app only the images you select; the app does not access the rest of your library.</li>
-<li><strong>Clipboard</strong>: read only when you tap paste.</li>
-</ul>
-<p>You can revoke camera access at any time in system Settings.</p>
-<h2>Storage location and iCloud</h2>
-<p>The ledger is stored where you choose: the Nib folder in iCloud Drive, on the device, or a folder you select. If you choose iCloud Drive or another file provider, syncing is performed by that service according to your system settings and its privacy policy; the developer cannot access these files.</p>
-<h2>Share extension and Shortcuts</h2>
-<p>Text and images sent through the share sheet or Shortcuts are held in the app’s shared container on the device until you confirm them in the app. They do not leave the device.</p>
-<h2>Export and deletion</h2>
-<p>You can export all entries from within the app. Deleting entries, deleting ledger files or removing the app removes the corresponding data; ledger files kept in iCloud Drive or another folder must be deleted by you in the Files app.</p>
-<h2>Children</h2>
-<p>Nib is not directed at children. Request metadata associated with official-rule and historical exchange-rate downloads is described above.</p>
-<h2>This website</h2>
-<p>This website and the static official-rule files are hosted by GitHub Pages, without analytics scripts or third-party fonts. GitHub may process request information, such as your IP address, for website visits and rule downloads; the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> applies.</p>
-<h2>Changes and contact</h2>
-<p>Material changes update the effective date on this page. Developer: keithxc. For questions, use the <a href="support-en.html">support page</a>.</p>
-<footer>Nib · <a href="https://github.com/keithxc">keithxc</a></footer>
-</main></body></html>
+<body data-page="prose">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand-link" href="index-en.html">
+        <svg class="nib-mark" viewBox="140 220 744 580" aria-hidden="true">
+          <path fill="currentColor" d="M147.2 750.93V580.27A160 160 0 0 1 467.2 580.27V750.93A40.53 40.53 0 0 1 386.13 750.93V580.27A78.93 78.93 0 0 0 228.27 580.27V750.93A40.53 40.53 0 0 1 147.2 750.93ZM556.8 631.47A160 160 0 1 1 876.8 631.47A160 160 0 1 1 556.8 631.47ZM637.87 631.47A78.93 78.93 0 1 0 795.73 631.47A78.93 78.93 0 1 0 637.87 631.47ZM556.80 648.53L556.78 641.83L556.71 635.27L556.59 628.83L556.42 622.51L556.20 616.33L555.93 610.27L555.60 604.34L555.23 598.54L554.80 592.86L554.31 587.31L553.77 581.89L553.17 576.58L552.51 571.40L551.80 566.35L551.03 561.41L550.21 556.59L549.32 551.90L548.38 547.32L547.37 542.86L546.31 538.51L545.19 534.28L544.02 530.15L542.78 526.14L541.49 522.23L540.13 518.42L538.72 514.71L537.24 511.10L535.71 507.58L534.11 504.15L532.45 500.80L530.73 497.53L528.94 494.34L527.08 491.22L525.14 488.17L523.14 485.18L521.05 482.24L518.89 479.36L516.64 476.53L514.30 473.74L511.87 471.00L507.13 464.62L503.72 457.45L501.78 449.74L501.38 441.81L502.53 433.94L505.20 426.46L509.27 419.64L514.60 413.74L520.98 409.00L528.15 405.59L535.86 403.65L543.79 403.25L551.66 404.40L559.14 407.07L565.96 411.14L571.86 416.47L575.72 420.83L579.45 425.27L583.05 429.81L586.52 434.43L589.86 439.14L593.07 443.93L596.15 448.80L599.10 453.74L601.92 458.77L604.61 463.87L607.18 469.03L609.62 474.27L611.93 479.58L614.13 484.96L616.20 490.40L618.16 495.90L620.00 501.47L621.74 507.10L623.36 512.80L624.89 518.56L626.31 524.38L627.63 530.26L628.85 536.21L629.99 542.23L631.03 548.31L631.99 554.46L632.87 560.67L633.66 566.96L634.38 573.32L635.02 579.75L635.59 586.26L636.09 592.85L636.53 599.51L636.90 606.26L637.20 613.09L637.45 620.00L637.63 627.00L637.76 634.09L637.84 641.26L637.87 648.53Z"/>
+          <circle cx="512" cy="285.87" r="56.32" fill="#FF8A1F"/>
+        </svg>
+        <span class="brand-name">Nib</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="index-en.html">Home</a>
+        <a href="privacy-en.html" aria-current="page">Privacy policy</a>
+        <a href="support-en.html">Support</a>
+      </nav>
+      <div class="header-controls">
+        <a class="nib-pill-btn" href="privacy.html" lang="zh-Hans">简体中文</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="prose-main">
+    <h1>Privacy policy</h1>
+    <p class="muted">Effective <time datetime="2026-11-17">2026-11-17</time> · Nib for iOS</p>
+    <h2>Summary</h2>
+    <p>Nib has no account, advertising, analytics, tracking, or third-party SDK. Entries, images, text recognition, categorization, and note suggestions are processed on your device and are not uploaded to the developer. Optional official-rule and historical exchange-rate downloads request only the public data described below; the services may process the corresponding request metadata.</p>
+    <h2>What the app processes on your device</h2>
+    <ul>
+      <li><strong>Entries</strong>: amounts, categories, notes and dates are saved as Markdown ledger files on your device.</li>
+      <li><strong>Images</strong>: screenshots and receipt photos that you capture, pick from Photos, paste or send through the system share sheet are read on the device with Apple’s built-in text recognition. Originals stay on the device and are deleted automatically 7 days after the entry is saved by default; you can change this in Settings. Images of unconfirmed items are kept.</li>
+      <li><strong>Settings</strong>: preferences such as appearance, base currency and image retention are stored on the device.</li>
+    </ul>
+    <h2>Optional official-rule downloads</h2>
+    <p>Nib enables official-rule downloads by default; you can turn them off in Settings. When enabled, the next check is due 72 hours after a successful check; a failed check can retry after one hour while the app is in use. Entering the foreground or opening Settings can trigger a due check. It downloads a version manifest and the corresponding static JSON rules from fixed GitHub Pages URLs. All languages share one pack; interface language, device region, and currency do not select the download.</p>
+    <p>Nib does not attach receipts, images, recognized text, ledger content, usage records, or user/device identifiers added by Nib to these requests. GitHub Pages still receives ordinary network request metadata, such as IP address, request time, requested path, and standard request headers, subject to the GitHub Privacy Statement linked below. Downloaded rules are used only on your device for category and note suggestions; they do not rewrite original receipt note text or existing entries. If downloads are disabled, the device is offline, or update validation fails, the app continues using validated local rules or its bundled fallback.</p>
+    <h2>Optional historical exchange-rate downloads</h2>
+    <p>Nib enables historical exchange-rate downloads by default. You can turn them off separately under Settings → Exchange rates, independently of official recognition-rule downloads. Only when a foreign-currency booking needs a rate unavailable in the local cache does Nib download a complete historical rate table with a fixed USD base and a bounded date window from Frankfurter’s fixed public endpoint. Viewing recorded entries or booking in the ledger’s base currency does not trigger rate downloads.</p>
+    <p>The service receives the requested date window and ordinary request metadata, such as IP address, request time, requested path, and standard request headers. Nib sends no entries, amounts, receipts, recognized text, currencies selected by you, or user/device identifiers added by Nib. Conversion and caching of the complete table happen on your device. With downloads disabled or offline, you can still use available cached rates or enter a rate manually for one transaction.</p>
+    <p>A transaction is converted using historical rates for its transaction date into the ledger’s base currency at booking, while retaining the signed original amount and currency. The booked amount is stored with the entry; newly downloaded rates do not revalue recorded entries. After a base-currency change, past booked currencies are retained and reported separately.</p>
+    <h2>Permissions</h2>
+    <ul>
+      <li><strong>Camera</strong>: used only when you choose to photograph a receipt; the photo is recognized on the device.</li>
+      <li><strong>Photos</strong>: the system photo picker gives the app only the images you select; the app does not access the rest of your library.</li>
+      <li><strong>Clipboard</strong>: read only when you tap paste.</li>
+    </ul>
+    <p>You can revoke camera access at any time in system Settings.</p>
+    <h2>Storage location and iCloud</h2>
+    <p>The ledger is stored where you choose: the Nib folder in iCloud Drive, on the device, or a folder you select. If you choose iCloud Drive or another file provider, syncing is performed by that service according to your system settings and its privacy policy; the developer cannot access these files.</p>
+    <h2>Share extension and Shortcuts</h2>
+    <p>Text and images sent through the share sheet or Shortcuts are held in the app’s shared container on the device until you confirm them in the app. They do not leave the device.</p>
+    <h2>Export and deletion</h2>
+    <p>You can export all entries from within the app. Deleting entries, deleting ledger files or removing the app removes the corresponding data; ledger files kept in iCloud Drive or another folder must be deleted by you in the Files app.</p>
+    <h2>Children</h2>
+    <p>Nib is not directed at children. Request metadata associated with official-rule and historical exchange-rate downloads is described above.</p>
+    <h2>This website</h2>
+    <p>This website and the static official-rule files are hosted by GitHub Pages, without analytics scripts or third-party fonts. GitHub may process request information, such as your IP address, for website visits and rule downloads; the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> applies.</p>
+    <h2>Changes and contact</h2>
+    <p>Material changes update the effective date on this page. Developer: keithxc. For questions, use the <a href="support-en.html">support page</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <span>Nib · <a href="https://github.com/keithxc">keithxc</a></span>
+    <div class="footer-links">
+      <a href="index-en.html">Home</a>
+      <a href="support-en.html">Support</a>
+      <a href="privacy.html" lang="zh-Hans">简体中文</a>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
