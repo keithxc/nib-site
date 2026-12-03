@@ -37,7 +37,7 @@
 
   /* Live Nib backdrop veil defaults (matches NibBackground.swift) */
   --backdrop-solid: var(--paper);
-  --veil-opacity: 0.76;
+  --veil-opacity: light-dark(0.81, 0.76);
 
   /* Nib layout geometry */
   --radius-card: 20px;
@@ -697,20 +697,22 @@ select {
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: 12.5px;
+  display: block;
+  margin: 0 0 12px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--accent-ink);
+  text-wrap: balance;
 }
 
 .eyebrow-dot {
+  display: inline-block;
   width: 7px;
   height: 7px;
+  margin-inline-end: 8px;
+  vertical-align: 1px;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -722,10 +724,11 @@ select {
 
 .section-header h2 {
   margin: 0 0 12px;
-  font-size: clamp(28px, 4vw, 40px);
+  font-size: clamp(26px, 4vw, 40px);
   line-height: 1.16;
   letter-spacing: -0.025em;
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .section-header p {
@@ -746,10 +749,11 @@ select {
 
 .hero-title {
   margin: 0 0 16px;
-  font-size: clamp(36px, 5.8vw, 60px);
+  font-size: clamp(32px, 5.8vw, 60px);
   line-height: 1.08;
   letter-spacing: -0.032em;
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .hero-lead {
@@ -931,17 +935,96 @@ select {
   box-shadow: var(--shadow-card);
 }
 
-.bezel-video {
-  width: min(100%, 300px);
-  height: auto;
-  border-radius: 26px;
-  box-shadow: var(--shadow-device);
-  background: transparent;
+/* True transparent official Apple Product Bezel overlaid on pure-screen video:
+   Zero baked white corners on any theme or Light/Dark mode. */
+.device-video-stage {
+  position: relative;
+  width: min(100%, 284px);
+  aspect-ratio: 1318 / 2717;
+  filter: drop-shadow(0 20px 36px rgb(0 0 0 / 0.28));
+  cursor: pointer;
 }
 
-.bezel-video--ipad {
-  width: min(100%, 420px);
-  border-radius: 18px;
+.device-video-stage--ipad {
+  width: min(100%, 396px);
+  aspect-ratio: 2250 / 2938;
+}
+
+.device-video-screen {
+  position: absolute;
+  left: 4.249%;
+  top: 1.767%;
+  width: 91.502%;
+  height: 96.503%;
+  object-fit: cover;
+  border-radius: 14.5% / 6.7%;
+  background: #111114;
+  z-index: 1;
+}
+
+.device-video-stage--ipad .device-video-screen {
+  left: 4.133%;
+  top: 3.233%;
+  width: 91.733%;
+  height: 93.669%;
+  border-radius: 2.5% / 1.88%;
+}
+
+.device-bezel-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.video-state-badge {
+  position: absolute;
+  inset-inline-end: 14px;
+  inset-block-end: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  background: rgb(17 17 20 / 0.62);
+  color: #FFFFFF;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.18s ease, background-color 0.16s ease;
+}
+
+.device-video-stage:hover .video-state-badge,
+.device-video-stage:focus-within .video-state-badge,
+.device-video-stage.is-paused .video-state-badge {
+  opacity: 1;
+}
+
+.video-state-badge:hover {
+  background: rgb(255 138 31 / 0.88);
+  color: #17171A;
+}
+
+.mobile-swipe-hint {
+  display: none;
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.catalog-more-wrap {
+  display: none;
+  margin-top: 14px;
+  text-align: center;
 }
 
 .device-caption {
@@ -1669,6 +1752,110 @@ select {
   }
 }
 
+@media (max-width: 768px) {
+  .appearance-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 16px;
+  }
+
+  .appearance-group {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .appearance-label {
+    display: none;
+  }
+
+  .swatch-row {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .swatch-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .theme-swatch {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .appearance-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .appearance-actions .nib-pill-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Native horizontal swipe carousels for multi-device showcases on mobile */
+  .mobile-swipe-hint {
+    display: block;
+  }
+
+  .ocr-proof-strip,
+  .wh-video-trio,
+  .analytics-phone-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    gap: 12px;
+    margin-inline: -14px;
+    padding: 4px 14px 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ocr-proof-strip::-webkit-scrollbar,
+  .wh-video-trio::-webkit-scrollbar,
+  .analytics-phone-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ocr-proof-strip > *,
+  .wh-video-trio > *,
+  .analytics-phone-grid > * {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+
+  .device-video-card {
+    padding: 16px 14px 14px;
+  }
+
+  .device-video-stage {
+    width: min(68vw, 236px);
+  }
+
+  .device-video-stage--ipad {
+    width: min(76vw, 310px);
+  }
+
+  .framed-shot-card {
+    padding: 16px 14px 14px;
+  }
+
+  .framed-phone-img,
+  .analytics-phone-grid .framed-phone-img {
+    width: min(62vw, 206px);
+  }
+}
+
 @media (max-width: 640px) {
   .brand-tag,
   .header-cta-desktop {
@@ -1679,19 +1866,117 @@ select {
     gap: 8px;
   }
   .appearance-bar-wrap {
+    margin-top: 12px;
     padding: 0 14px;
   }
   .page-main {
-    padding: 0 14px 68px;
+    padding: 0 14px 64px;
   }
   .nib-section {
-    padding: 42px 0;
+    padding: 40px 0;
+  }
+  .nib-section--hero {
+    padding-top: 22px;
+    padding-bottom: 38px;
+  }
+  .hero-lead {
+    font-size: 15.5px;
+    margin-bottom: 20px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .nib-cta-lg {
+    width: 100%;
+    min-height: 48px;
+  }
+  .hero-stage {
+    margin-top: 20px;
+    padding: 14px 12px 12px;
+    border-radius: 20px;
+  }
+  .nib-metric {
+    padding: 14px 12px;
+  }
+  .nib-metric-num {
+    font-size: 26px;
+  }
+  .nib-metric-label {
+    font-size: 12.5px;
+  }
+  .section-header {
+    margin-bottom: 22px;
+  }
+  .section-header p {
+    font-size: 15.5px;
+  }
+  .editorial-card-body {
+    padding: 16px 16px 18px;
+  }
+  .museum-catalog {
+    padding: 16px 14px;
+  }
+  .art-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .art-grid.is-collapsed .art-item:nth-child(n + 9) {
+    display: none;
+  }
+  .catalog-more-wrap.has-more {
+    display: block;
+  }
+  .art-meta {
+    padding: 8px 9px;
+  }
+  .art-title {
+    font-size: 12.5px;
+  }
+  .art-sub {
+    font-size: 11px;
   }
   .theme-panel-card {
-    padding: 20px 14px;
+    padding: 18px 14px;
+    gap: 18px;
   }
-  .analytics-phone-grid {
-    grid-template-columns: 1fr;
+  .theme-panel-copy h3 {
+    font-size: 20px;
+  }
+  .theme-panel-devices {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .theme-panel-devices .zoom-trigger {
+    flex: 1 1 0;
+    max-width: 168px;
+  }
+  .theme-panel-devices .zoom-trigger:only-child {
+    max-width: 224px;
+  }
+  .ipad-showcase-card {
+    padding: 14px;
+  }
+  .md-code-header {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .md-code-pre {
+    font-size: 11.2px;
+    padding: 14px 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cta-banner {
+    padding: 28px 18px;
+    border-radius: 20px;
+  }
+  .site-footer {
+    padding: 20px 14px calc(36px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: flex-start;
   }
   .prose-main {
     margin: 16px 12px 56px;

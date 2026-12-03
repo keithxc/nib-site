@@ -175,7 +175,10 @@
       copiedMdBtn: "Copied!",
       ctaTitle: "Own Your Expense Tracker Forever.",
       ctaDesc: "One-time purchase for iPhone and iPad. No subscriptions, no accounts, no cloud lock-in.",
-      footerArtCredit: "World History Artworks via 《史人》 (HH)"
+      footerArtCredit: "World History Artworks via 《史人》 (HH)",
+      swipeHint: "Swipe horizontally to explore →",
+      showAllArt: "Show all 32 artworks",
+      showFewerArt: "Show fewer artworks"
     },
 
     "zh-Hans": {
@@ -310,7 +313,10 @@
       copiedMdBtn: "已复制！",
       ctaTitle: "一次买断，长久安心记账。",
       ctaDesc: "支持 iPhone 与 iPad。没有订阅费，没有账号门槛，账本永远属于你自己。",
-      footerArtCredit: "世界简史名画素材源自《史人》(HH)"
+      footerArtCredit: "世界简史名画素材源自《史人》(HH)",
+      swipeHint: "左右滑动查看更多 →",
+      showAllArt: "展开全部 32 幅名画",
+      showFewerArt: "收起名画列表"
     },
 
     "zh-Hant": {
@@ -445,7 +451,10 @@
       copiedMdBtn: "已複製！",
       ctaTitle: "一次買斷，安心記帳長長久久。",
       ctaDesc: "支援 iPhone 與 iPad。無訂閱、無帳號，帳本永遠屬於你。",
-      footerArtCredit: "世界簡史名畫素材源自《史人》(HH)"
+      footerArtCredit: "世界簡史名畫素材源自《史人》(HH)",
+      swipeHint: "左右滑動查看更多 →",
+      showAllArt: "展開全部 32 幅名畫",
+      showFewerArt: "收合名畫列表"
     },
 
     ja: {
@@ -580,7 +589,10 @@
       copiedMdBtn: "コピーしました！",
       ctaTitle: "買い切りで、ずっと自分の家計簿。",
       ctaDesc: "iPhone・iPad 対応。サブスクなし、アカウント不要、データは手元に。",
-      footerArtCredit: "世界史アートワーク出典：《史人》(HH)"
+      footerArtCredit: "世界史アートワーク出典：《史人》(HH)",
+      swipeHint: "横にスワイプして見る →",
+      showAllArt: "全 32 点の名画を表示",
+      showFewerArt: "表示を減らす"
     },
 
     ko: {
@@ -715,7 +727,10 @@
       copiedMdBtn: "복사됨!",
       ctaTitle: "한 번 구매로 평생 내 소유의 가계부.",
       ctaDesc: "iPhone과 iPad 지원. 구독 없음, 계정 없음, 완전한 파일 소유.",
-      footerArtCredit: "세계사 명화 출처: 《史人》(HH)"
+      footerArtCredit: "세계사 명화 출처: 《史人》(HH)",
+      swipeHint: "좌우로 스와이프하여 보기 →",
+      showAllArt: "32점 명화 모두 보기",
+      showFewerArt: "접기"
     },
 
     de: {
@@ -850,7 +865,10 @@
       copiedMdBtn: "Kopiert!",
       ctaTitle: "Einmal kaufen. Für immer dir.",
       ctaDesc: "Für iPhone und iPad. Keine Abos, keine Konten, reine Markdown-Dateien.",
-      footerArtCredit: "Weltgeschichte-Gemälde über 《史人》 (HH)"
+      footerArtCredit: "Weltgeschichte-Gemälde über 《史人》 (HH)",
+      swipeHint: "Zum Entdecken wischen →",
+      showAllArt: "Alle 32 Gemälde zeigen",
+      showFewerArt: "Weniger anzeigen"
     }
   };
 
@@ -1019,7 +1037,9 @@
     });
 
     // Also sync demo looping videos with explicit pause/play button (WCAG 2.2.2)
-    document.querySelectorAll("video[data-demo-loop]").forEach((video) => {
+    document.querySelectorAll("[data-video-stage]").forEach((stage) => {
+      const video = stage.querySelector("video[data-demo-loop]");
+      if (!video) return;
       if (paused) {
         video.removeAttribute("autoplay");
         video.pause();
@@ -1029,6 +1049,7 @@
           video.play().catch(() => {});
         }
       }
+      updateVideoStageBadge(stage, paused);
     });
 
     if (shouldAnimateWh()) {
@@ -1044,6 +1065,38 @@
       whLastTs = null;
     }
   }
+
+  function updateVideoStageBadge(stage, isPaused) {
+    stage.classList.toggle("is-paused", isPaused);
+    const btn = stage.querySelector("[data-video-toggle]");
+    if (!btn) return;
+    const dict = I18N[currentLang] || I18N.en;
+    btn.setAttribute("aria-label", isPaused ? dict.motionPlay : dict.motionPause);
+    const pIcon = btn.querySelector("[data-v-pause]");
+    const plIcon = btn.querySelector("[data-v-play]");
+    if (pIcon) pIcon.hidden = isPaused;
+    if (plIcon) plIcon.hidden = !isPaused;
+  }
+
+  document.querySelectorAll("[data-video-stage]").forEach((stage) => {
+    const video = stage.querySelector("video[data-demo-loop]");
+    if (!video) return;
+    const toggleOne = () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        updateVideoStageBadge(stage, false);
+      } else {
+        video.pause();
+        updateVideoStageBadge(stage, true);
+      }
+    };
+    stage.addEventListener("click", (event) => {
+      event.preventDefault();
+      toggleOne();
+    });
+    video.addEventListener("play", () => updateVideoStageBadge(stage, false));
+    video.addEventListener("pause", () => updateVideoStageBadge(stage, true));
+  });
 
   if (whCanvas) {
     const img = new Image();
@@ -1328,7 +1381,19 @@
      9. Interactive 32-Painting World History Museum Catalog
      ========================================================================= */
   const artGrid = document.getElementById("art-catalog-grid");
+  const catalogMoreWrap = document.getElementById("catalog-more-wrap");
+  const catalogMoreBtn = document.getElementById("catalog-more-btn");
   let activeRegion = "all";
+  let artCatalogExpanded = false;
+
+  function syncCatalogMoreBtn(itemCount) {
+    if (!artGrid || !catalogMoreWrap || !catalogMoreBtn) return;
+    const hasMore = itemCount > 8;
+    catalogMoreWrap.classList.toggle("has-more", hasMore);
+    artGrid.classList.toggle("is-collapsed", hasMore && !artCatalogExpanded);
+    const dict = I18N[currentLang] || I18N.en;
+    catalogMoreBtn.textContent = artCatalogExpanded ? dict.showFewerArt : dict.showAllArt;
+  }
 
   function renderArtCatalog() {
     if (!artGrid) return;
@@ -1368,6 +1433,15 @@
       frag.append(link);
     });
     artGrid.replaceChildren(frag);
+    syncCatalogMoreBtn(items.length);
+  }
+
+  if (catalogMoreBtn) {
+    catalogMoreBtn.addEventListener("click", () => {
+      artCatalogExpanded = !artCatalogExpanded;
+      const count = activeRegion === "all" ? ARTWORKS.length : ARTWORKS.filter((a) => a.r === activeRegion).length;
+      syncCatalogMoreBtn(count);
+    });
   }
 
   document.querySelectorAll("[data-art-filter]").forEach((btn) => {

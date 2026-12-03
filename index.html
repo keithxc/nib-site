@@ -137,8 +137,7 @@
         </div>
       </div>
 
-      <div class="appearance-group">
-        <!-- WCAG 2.2.2 Pause/Play control: label toggles, intentionally no aria-pressed -->
+      <div class="appearance-group appearance-actions">
         <button type="button" class="nib-pill-btn" data-motion-toggle>
           <svg data-icon-pause width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
           <svg data-icon-play width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
@@ -261,20 +260,26 @@
         </div>
 
         <div class="device-video-card reveal-on-scroll">
-          <video class="bezel-video"
-            data-demo-loop
-            controls
-            loading="lazy"
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="metadata"
-            width="560" height="1154"
-            poster="assets/ocr-flow-iphone-poster.jpg"
-            aria-label="Live demo on Cosmic Orange iPhone 17 Pro showing Nib Pending Inbox and on-device Apple Vision OCR receipt review">
-            <source src="assets/ocr-flow-iphone.mp4" type="video/mp4">
-          </video>
+          <div class="device-video-stage" data-video-stage>
+            <video class="device-video-screen"
+              data-demo-loop
+              loading="lazy"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              width="540" height="1174"
+              poster="assets/ocr-flow-iphone-poster.jpg"
+              aria-label="Live demo on Cosmic Orange iPhone 17 Pro showing Nib Pending Inbox and on-device Apple Vision OCR receipt review">
+              <source src="assets/ocr-flow-iphone.mp4" type="video/mp4">
+            </video>
+            <img class="device-bezel-overlay" src="assets/bezel-iphone17pro-orange.webp" alt="" width="660" height="1361" loading="lazy" aria-hidden="true">
+            <button type="button" class="video-state-badge" data-video-toggle aria-label="Pause video">
+              <svg data-v-pause width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+              <svg data-v-play width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+            </button>
+          </div>
           <div class="device-caption">
             <strong data-i18n="ocrVideoTitle">Live On-Device Vision OCR Flow</strong>
             <span data-i18n="ocrVideoSub">Captured on iPhone 17 Pro — Pending inbox to one-tap booking.</span>
@@ -282,6 +287,7 @@
         </div>
       </div>
 
+      <p class="mobile-swipe-hint" style="margin-top: 22px;" data-i18n="swipeHint">Swipe horizontally to explore →</p>
       <div class="ocr-proof-strip">
         <article class="framed-shot-card reveal-on-scroll">
           <button type="button" class="zoom-trigger"
@@ -342,22 +348,29 @@
         </div>
       </div>
 
+      <p class="mobile-swipe-hint" data-i18n="swipeHint">Swipe horizontally to explore →</p>
       <div class="wh-video-trio">
         <article class="device-video-card reveal-on-scroll">
-          <video class="bezel-video"
-            data-demo-loop
-            controls
-            loading="lazy"
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="metadata"
-            width="560" height="1154"
-            poster="assets/worldhistory-iphone-light-poster.jpg"
-            aria-label="Live loop of Nib World History Light theme on Cosmic Orange iPhone 17 Pro">
-            <source src="assets/worldhistory-iphone-light.mp4" type="video/mp4">
-          </video>
+          <div class="device-video-stage" data-video-stage>
+            <video class="device-video-screen"
+              data-demo-loop
+              loading="lazy"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              width="540" height="1174"
+              poster="assets/worldhistory-iphone-light-poster.jpg"
+              aria-label="Live loop of Nib World History Light theme on Cosmic Orange iPhone 17 Pro">
+              <source src="assets/worldhistory-iphone-light.mp4" type="video/mp4">
+            </video>
+            <img class="device-bezel-overlay" src="assets/bezel-iphone17pro-orange.webp" alt="" width="660" height="1361" loading="lazy" aria-hidden="true">
+            <button type="button" class="video-state-badge" data-video-toggle aria-label="Pause video">
+              <svg data-v-pause width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+              <svg data-v-play width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+            </button>
+          </div>
           <div class="device-caption">
             <strong data-i18n="whVid1Title">Gallery Parchment (Light)</strong>
             <span data-i18n="whVid1Sub">Warm #FAF8F3 paper veil keeps tabular figures effortless to scan.</span>
@@ -365,20 +378,26 @@
         </article>
 
         <article class="device-video-card reveal-on-scroll">
-          <video class="bezel-video bezel-video--ipad"
-            data-demo-loop
-            controls
-            loading="lazy"
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="metadata"
-            width="760" height="992"
-            poster="assets/worldhistory-ipad-light-poster.jpg"
-            aria-label="Live loop of Nib World History moving gallery wall on iPad Pro 13-inch">
-            <source src="assets/worldhistory-ipad-light.mp4" type="video/mp4">
-          </video>
+          <div class="device-video-stage device-video-stage--ipad" data-video-stage>
+            <video class="device-video-screen"
+              data-demo-loop
+              loading="lazy"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              width="720" height="960"
+              poster="assets/worldhistory-ipad-light-poster.jpg"
+              aria-label="Live loop of Nib World History moving gallery wall on iPad Pro 13-inch">
+              <source src="assets/worldhistory-ipad-light.mp4" type="video/mp4">
+            </video>
+            <img class="device-bezel-overlay" src="assets/bezel-ipadpro13-silver.webp" alt="" width="900" height="1175" loading="lazy" aria-hidden="true">
+            <button type="button" class="video-state-badge" data-video-toggle aria-label="Pause video">
+              <svg data-v-pause width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+              <svg data-v-play width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+            </button>
+          </div>
           <div class="device-caption">
             <strong data-i18n="whVid2Title">Expansive iPad Pro 13&quot; Wall</strong>
             <span data-i18n="whVid2Sub">Fixed 3 source pixels per point — more canvas reveals more history.</span>
@@ -386,20 +405,26 @@
         </article>
 
         <article class="device-video-card reveal-on-scroll">
-          <video class="bezel-video"
-            data-demo-loop
-            controls
-            loading="lazy"
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="metadata"
-            width="560" height="1154"
-            poster="assets/worldhistory-iphone-dark-poster.jpg"
-            aria-label="Live loop of Nib World History Dark theme on Deep Blue iPhone 17 Pro">
-            <source src="assets/worldhistory-iphone-dark.mp4" type="video/mp4">
-          </video>
+          <div class="device-video-stage" data-video-stage>
+            <video class="device-video-screen"
+              data-demo-loop
+              loading="lazy"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              width="540" height="1174"
+              poster="assets/worldhistory-iphone-dark-poster.jpg"
+              aria-label="Live loop of Nib World History Dark theme on Deep Blue iPhone 17 Pro">
+              <source src="assets/worldhistory-iphone-dark.mp4" type="video/mp4">
+            </video>
+            <img class="device-bezel-overlay" src="assets/bezel-iphone17pro-blue.webp" alt="" width="660" height="1361" loading="lazy" aria-hidden="true">
+            <button type="button" class="video-state-badge" data-video-toggle aria-label="Pause video">
+              <svg data-v-pause width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg>
+              <svg data-v-play width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" hidden><path d="M3.5 2.2l8 4.8-8 4.8V2.2z" fill="currentColor"/></svg>
+            </button>
+          </div>
           <div class="device-caption">
             <strong data-i18n="whVid3Title">Obsidian Museum (Dark)</strong>
             <span data-i18n="whVid3Sub">Deep #111114 obsidian veil for calm late-night bookkeeping.</span>
@@ -443,7 +468,10 @@
           <button type="button" class="filter-chip" data-art-filter="se-oceania" aria-pressed="false" data-i18n="filterSEOceania">SE Asia &amp; Oceania (5)</button>
         </div>
 
-        <div id="art-catalog-grid" class="art-grid"></div>
+        <div id="art-catalog-grid" class="art-grid is-collapsed"></div>
+        <div id="catalog-more-wrap" class="catalog-more-wrap has-more">
+          <button type="button" id="catalog-more-btn" class="nib-pill-btn nib-pill-btn--glass" data-i18n="showAllArt">Show all 32 artworks</button>
+        </div>
       </div>
     </section>
 
@@ -680,6 +708,7 @@
         </article>
       </div>
 
+      <p class="mobile-swipe-hint" data-i18n="swipeHint">Swipe horizontally to explore →</p>
       <div class="analytics-phone-grid">
         <article class="framed-shot-card reveal-on-scroll">
           <button type="button" class="zoom-trigger" data-lightbox-src="assets/phone-stats-light.webp" data-lightbox-alt="Nib Light statistics view on iPhone 17 Pro">
